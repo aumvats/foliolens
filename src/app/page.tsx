@@ -1,65 +1,155 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { PortfolioInput } from "@/components/features/PortfolioInput";
+import { AnalysisView } from "@/components/features/AnalysisView";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { useAnalysis } from "@/context/AnalysisContext";
+import { BarChart3, Shield, Zap, Globe } from "lucide-react";
+import Link from "next/link";
+
+export default function HomePage() {
+  const { analysis, isLoading, error, currency, analyze, setCurrency } =
+    useAnalysis();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="min-h-screen">
+      {/* Nav */}
+      <header className="border-b border-border bg-surface">
+        <div className="max-w-[1120px] mx-auto px-4 h-14 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2 group">
+            <BarChart3 size={20} className="text-accent transition-transform duration-normal group-hover:scale-110" />
+            <span className="font-heading font-bold text-text-primary">
+              FolioLens
+            </span>
+          </Link>
+          <nav className="flex items-center gap-4 text-sm" aria-label="Main navigation">
+            <Link
+              href="/pricing"
+              className="text-text-secondary hover:text-text-primary transition-colors duration-fast"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              Pricing
+            </Link>
+            <Link
+              href="/auth"
+              className="text-text-secondary hover:text-text-primary transition-colors duration-fast"
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              Sign In
+            </Link>
+            <Link
+              href="/dashboard"
+              className="text-text-secondary hover:text-text-primary transition-colors duration-fast"
+            >
+              Dashboard
+            </Link>
+          </nav>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+      </header>
+
+      <main>
+        {/* Hero */}
+        <section className="py-16 px-4 text-center">
+          <div className="max-w-[1120px] mx-auto animate-fade-in-up">
+            <h1 className="text-[28px] font-bold font-heading text-text-primary tracking-[-0.02em] mb-3">
+              See What You Actually Own
+            </h1>
+            <p className="text-base text-text-secondary max-w-xl mx-auto mb-8">
+              Paste your stock tickers and share counts. Get a visual breakdown of
+              your concentration by sector, geography, and market cap in under 5
+              seconds.
+            </p>
+
+            <PortfolioInput
+              onAnalyze={(holdings) => analyze(holdings, currency)}
+              isLoading={isLoading}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+
+            {error && (
+              <div role="alert" className="mt-4 p-3 rounded-lg bg-error/5 border border-error/20 text-sm text-error max-w-2xl mx-auto animate-fade-in">
+                {error}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Loading state */}
+        {isLoading && (
+          <section className="max-w-[1120px] mx-auto px-4 pb-16" aria-label="Loading analysis">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Skeleton className="h-[340px]" />
+              <Skeleton className="h-[340px]" />
+              <Skeleton className="h-[200px] lg:col-span-2" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-6">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-[120px]" />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Analysis results */}
+        {analysis && !isLoading && (
+          <section className="max-w-[1120px] mx-auto px-4 pb-16 animate-fade-in-up" aria-label="Portfolio analysis results">
+            <AnalysisView
+              analysis={analysis}
+              currency={currency}
+              onCurrencyChange={setCurrency}
+            />
+          </section>
+        )}
+
+        {/* Below fold — value props (only show when no analysis) */}
+        {!analysis && !isLoading && (
+          <section className="py-16 px-4 border-t border-border" aria-label="Features">
+            <div className="max-w-[1120px] mx-auto">
+              <h2 className="text-[22px] font-semibold font-heading text-text-primary text-center mb-10 tracking-[-0.02em]">
+                Portfolio clarity in seconds
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 stagger-children">
+                <ValueProp
+                  icon={<Zap size={24} />}
+                  title="Instant Analysis"
+                  description="Type tickers, see charts. Full exposure breakdown in under 5 seconds for 15 positions."
+                />
+                <ValueProp
+                  icon={<Shield size={24} />}
+                  title="Zero Data Sharing"
+                  description="No brokerage connections. No account linking. Your portfolio data stays in your browser."
+                />
+                <ValueProp
+                  icon={<Globe size={24} />}
+                  title="Full Exposure View"
+                  description="Sector concentration, geographic diversification, and market cap distribution — all in one dashboard."
+                />
+              </div>
+            </div>
+          </section>
+        )}
       </main>
+    </div>
+  );
+}
+
+function ValueProp({
+  icon,
+  title,
+  description,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="text-center animate-fade-in-up">
+      <div className="mx-auto w-12 h-12 rounded-lg bg-accent/10 flex items-center justify-center text-accent mb-3">
+        {icon}
+      </div>
+      <h3 className="font-semibold font-heading text-text-primary mb-1">
+        {title}
+      </h3>
+      <p className="text-sm text-text-secondary leading-relaxed">
+        {description}
+      </p>
     </div>
   );
 }
